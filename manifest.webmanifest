@@ -1,0 +1,16 @@
+{
+  "name": "哄学",
+  "short_name": "哄学",
+  "description": "打开某个 App 的时候被拦一下，走四分钟，再把你送回桌前。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12100D",
+  "theme_color": "#12100D",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
