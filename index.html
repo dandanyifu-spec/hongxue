@@ -1,0 +1,638 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="哄学">
+<meta name="theme-color" content="#12100D">
+<meta name="color-scheme" content="dark light">
+<title>哄学</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#12100D;        /* 夜里的纸，偏暖的黑 */
+  --lamp:#EBDCC0;       /* 台灯的暖白 */
+  --grey:#8A8272;       /* 次要的字 */
+  --hair:#2B2620;       /* 头发丝一样的分隔线 */
+  --red:#B23A2C;        /* 只在"刺"的地方出现 */
+  --cold:#E8F1F2;       /* 洗脸那一下的冷白光 */
+  --cold-ink:#12262B;
+  --ease:cubic-bezier(.22,.68,.18,1);
+}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  min-height:100dvh;
+  background-color:var(--ink);color:var(--lamp);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;overscroll-behavior:none;
+  touch-action:manipulation;
+  transition:background-color .7s var(--ease),color .7s var(--ease);
+}
+body.shut{background-color:#070605;color:#8C8375}
+body.cold{background-color:var(--cold);color:var(--cold-ink)}
+
+/* ——— 四层：底色 / 顶上的灯 / 暗角 / 颗粒 ——— */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(125% 52% at 50% -10%, rgba(235,220,192,.085), rgba(235,220,192,0) 62%),
+    radial-gradient(70% 45% at 50% 112%, rgba(96,124,112,.035), rgba(0,0,0,0) 72%),
+    radial-gradient(125% 100% at 50% 46%, rgba(0,0,0,0) 32%, rgba(0,0,0,.50) 100%);
+  transition:opacity .7s var(--ease);
+}
+body.shut::before{
+  background:
+    radial-gradient(120% 50% at 50% -10%, rgba(235,220,192,.05), rgba(235,220,192,0) 60%),
+    radial-gradient(125% 100% at 50% 46%, rgba(0,0,0,0) 26%, rgba(0,0,0,.62) 100%);
+}
+body.cold::before{
+  background:
+    radial-gradient(120% 58% at 18% -10%, rgba(255,255,255,.38), rgba(255,255,255,0) 58%),
+    radial-gradient(120% 100% at 50% 48%, rgba(0,0,0,0) 44%, rgba(38,74,82,.13) 100%);
+}
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  opacity:.011;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:140px 140px;
+  transition:opacity .7s var(--ease);
+}
+body.shut::after{opacity:.009}
+body.cold::after{opacity:.008}
+
+#stage{
+  position:relative;z-index:1;
+  min-height:100dvh;
+  display:grid;place-items:center;
+  padding:calc(28px + env(safe-area-inset-top)) 22px calc(32px + env(safe-area-inset-bottom));
+  animation:lamp 1.15s var(--ease) both;
+}
+@keyframes lamp{from{opacity:0;filter:brightness(.55)}to{opacity:1;filter:brightness(1)}}
+
+.screen{
+  width:100%;max-width:520px;
+  display:flex;flex-direction:column;gap:20px;
+  animation:in .55s var(--ease) both;
+}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.step{
+  font-size:12.5px;letter-spacing:.1em;color:#918876;
+  font-feature-settings:"tnum";
+}
+.step.hot{color:var(--red)}
+body.shut .step{color:#7B7264}
+body.cold .step{color:#5C7C84}
+
+.lead{
+  font-size:clamp(24px,6.2vw,33px);
+  font-weight:600;line-height:1.52;letter-spacing:.005em;
+  text-wrap:balance;
+  text-shadow:0 0 40px rgba(235,220,192,.07);
+}
+.lead.small{font-size:clamp(20px,5vw,26px);font-weight:500;line-height:1.6}
+.say{font-size:15.5px;line-height:1.85;color:var(--grey)}
+.say b{color:var(--lamp);font-weight:500}
+body.cold .say{color:#4A6A72}
+body.cold .lead{color:var(--cold-ink);text-shadow:none}
+body.shut .lead{color:#CBBFA6}
+body.shut .say{color:#7E7566}
+
+.num{
+  font-family:"DIN Alternate","Bahnschrift","Roboto Condensed",ui-sans-serif,sans-serif;
+  font-weight:700;font-variant-numeric:tabular-nums;
+  letter-spacing:-.01em;line-height:.92;
+  text-shadow:0 0 52px rgba(235,220,192,.13);
+}
+.big-num{font-size:clamp(56px,15vw,86px)}
+.mid-num{font-size:clamp(42px,10.5vw,58px);text-align:center;color:#D8CBB0}
+body.shut .num{color:#EBDCC0}
+body.cold .num{text-shadow:none}
+
+.acts{display:flex;flex-direction:column;gap:11px;margin-top:4px}
+.btn{
+  appearance:none;-webkit-appearance:none;
+  display:block;width:100%;
+  padding:18px 20px;
+  font:inherit;font-size:16.5px;font-weight:500;letter-spacing:.02em;
+  color:var(--lamp);background:linear-gradient(180deg,rgba(255,255,255,.022),rgba(255,255,255,0) 60%);
+  border:1px solid #3B342C;border-radius:2px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 3px rgba(0,0,0,.35);
+  cursor:pointer;
+  transition:background-color .18s,border-color .18s,transform .1s,box-shadow .18s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:scale(.988)}
+.btn:hover{border-color:#6B6050;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 8px rgba(0,0,0,.4)}
+.btn.solid{
+  background:linear-gradient(180deg,#F3E6CB,#E4D3B1);
+  color:#15120E;border-color:#F3E6CB;font-weight:600;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 3px 16px rgba(235,220,192,.13),0 1px 2px rgba(0,0,0,.4);
+}
+.btn.solid:hover{background:linear-gradient(180deg,#F8EBD0,#E9D8B6);border-color:#F8EBD0}
+.btn.bare{border-color:transparent;color:var(--grey);padding:13px;background:none;box-shadow:none}
+.btn.bare:hover{color:var(--lamp);border-color:transparent;box-shadow:none}
+.btn:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+body.cold .btn{
+  color:var(--cold-ink);border-color:#93AEB4;
+  background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.12));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 3px rgba(18,38,43,.12);
+}
+body.cold .btn:hover{border-color:var(--cold-ink)}
+body.cold .btn.solid{background:var(--cold-ink);color:var(--cold);border-color:var(--cold-ink);box-shadow:0 3px 14px rgba(18,38,43,.22)}
+body.cold .btn.bare{background:none;box-shadow:none}
+
+/* 闭眼：光环 */
+.ringbox{position:relative;width:min(64vw,250px);aspect-ratio:1;margin:6px auto 0;display:grid;place-items:center}
+.ringbox svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ringbox circle{fill:none;stroke-width:1}
+.ringbox .track{stroke:#241F19}
+.ringbox .prog{stroke:var(--lamp);stroke-width:2;stroke-linecap:round;filter:drop-shadow(0 0 7px rgba(235,220,192,.45))}
+.ringbox .num{position:relative;z-index:1}
+
+/* 冥想：呼吸 */
+.breathe{
+  width:min(48vw,190px);aspect-ratio:1;margin:10px auto;border-radius:50%;
+  border:1px solid #7A9A83;
+  background:radial-gradient(circle at 50% 50%,rgba(120,160,130,.12) 0%,rgba(120,160,130,0) 70%);
+  box-shadow:inset 0 0 46px rgba(120,160,130,.10),0 0 40px rgba(120,160,130,.06);
+  animation:breathe 4.6s ease-in-out infinite alternate;
+}
+@keyframes breathe{from{transform:scale(.84);opacity:.5}to{transform:scale(1.03);opacity:1}}
+
+.field{
+  width:100%;
+  background:transparent;color:var(--lamp);
+  border:0;border-bottom:1px solid #3B342C;border-radius:0;
+  font:inherit;font-size:17px;line-height:1.7;
+  padding:12px 2px;resize:none;
+}
+.field::placeholder{color:#6A6155}
+.field:focus{outline:none;border-bottom-color:var(--lamp)}
+
+.hint{font-size:13px;line-height:1.75;color:#7E7566}
+
+/* 离开 / 看书 那一行，跟他那个计时器用同一种账本行 */
+.ledgerline{
+  display:flex;justify-content:space-between;align-items:baseline;
+  border-top:1px solid rgba(0,0,0,.14);
+  padding-top:16px;
+}
+.ledgerline span{font-size:13px;letter-spacing:.1em;color:#4F6E76}
+.ledgerline b{font-family:"DIN Alternate","Bahnschrift",ui-sans-serif;font-weight:700;font-size:30px;font-variant-numeric:tabular-nums;color:var(--cold-ink)}
+
+/* 最下面那句：只在你还看得见屏幕的时候出现 */
+.foot{
+  position:fixed;left:0;right:0;z-index:2;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  margin:0 auto;max-width:460px;padding:0 62px;
+  text-align:center;font-size:13px;line-height:1.7;
+  color:#8A8171;letter-spacing:.02em;
+  pointer-events:none;
+  opacity:0;transform:translateY(6px);
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+}
+.foot.on{opacity:1;transform:none}
+
+#ledger{
+  position:fixed;right:10px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:2;
+  background:none;border:0;padding:12px;
+  font:inherit;font-size:12px;letter-spacing:.14em;color:#4A4439;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:opacity .45s var(--ease);
+}
+body.cold #ledger,body.shut #ledger{opacity:0;pointer-events:none}
+#ledger:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+#sheet{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:26px;background:rgba(9,8,6,.94)}
+#sheet[hidden]{display:none}
+.sheet-card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:0}
+.sheet-card h2{font-size:13px;letter-spacing:.2em;color:var(--grey);font-weight:400;margin-bottom:16px}
+.row{display:flex;justify-content:space-between;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--hair);font-size:15.5px}
+.row span{color:var(--grey);font-size:14px}
+.row b{font-weight:500;font-family:"DIN Alternate","Bahnschrift",ui-sans-serif;font-size:19px;font-variant-numeric:tabular-nums}
+.sheet-card .btn{margin-top:20px}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<main id="stage" aria-live="polite"></main>
+<p id="foot" class="foot"></p>
+<button id="ledger" type="button">今天</button>
+<div id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-label="今天的记录">
+    <h2>今天</h2>
+    <div id="rows"></div>
+    <button class="btn" id="closeSheet" type="button">关上</button>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+
+/* ============ 一行就能改的东西 ============ */
+var CONFIG = {
+  accuse:      '今天的你，对得起明天的你和别人吗',
+  accuseLite:  '今天已经坐下过一回了。',
+  eyeSeconds:  15,
+  zenSeconds:  300,
+  /* 屏幕最下面那句。哪一屏配哪句，自己改。 */
+  notes: {
+    hook:   '你的社友、老师，还有你自己，可都看着你呢。',
+    back:   '你能行。',
+    no:     '不用一次做完。先做两道也算。',
+    two:    '你能行。',
+    soft:   '还能再往前一步。',
+    done:   '写下来，就不好赖了。',
+    rest:   '明天那两道题，不会自己消失。'
+  }
+};
+/* ========================================= */
+
+var KEY = 'hongxue.v1';
+var data = read();
+var stage = document.getElementById('stage');
+var kills = [];
+var audioCtx = null, ambience = null;
+var nextNote = '';
+var footEl = null;
+var typedTasks = '';
+
+function todayKey(){
+  var d = new Date();
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate();
+}
+function read(){
+  try{
+    var o = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (o && o.day === todayKey()) return o;
+  }catch(e){}
+  return { day: todayKey(), hook:0, rise:0, zen:0, book:0, start:0 };
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){}
+}
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+  });
+}
+function fmt(sec){
+  sec = Math.max(0, Math.round(sec));
+  var m = Math.floor(sec/60), s = sec%60;
+  return m + ':' + (s<10?'0':'') + s;
+}
+
+/* ---------- 画一屏 ---------- */
+function sayFoot(text, mode){
+  if (!footEl) footEl = document.getElementById('foot');
+  if (!footEl) return;
+  var hide = (mode === 'cold' || mode === 'shut');
+  footEl.textContent = text || '';
+  footEl.classList.toggle('on', !!text && !hide);
+}
+function show(html, mode){
+  kill();
+  document.body.classList.toggle('cold', mode === 'cold');
+  document.body.classList.toggle('shut', mode === 'shut');
+  sayFoot(nextNote, mode);
+  nextNote = '';
+  stage.innerHTML = '';
+  var sec = document.createElement('section');
+  sec.className = 'screen';
+  sec.innerHTML = html;
+  stage.appendChild(sec);
+  return sec;
+}
+function kill(){
+  for (var i=0;i<kills.length;i++){ try{ kills[i](); }catch(e){} }
+  kills = [];
+}
+function on(el, ev, fn){ if (el) el.addEventListener(ev, fn); }
+function frame(fn){
+  var alive = true;
+  kills.push(function(){ alive = false; });
+  var wall = Date.now();
+  (function step(){
+    if (!alive) return;
+    fn(Date.now() - wall);
+    requestAnimationFrame(step);
+  })();
+}
+
+/* ---------- 声音（全部现场合成，没有版权问题） ---------- */
+function ac(){
+  if (!audioCtx){
+    var C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    audioCtx = new C();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function tone(freq, dur, gain, type){
+  var c = ac(); if (!c) return;
+  var o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine';
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(gain || .09, c.currentTime + .02);
+  g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(); o.stop(c.currentTime + dur + .05);
+}
+function chime(){
+  tone(784, 1.5, .10);
+  setTimeout(function(){ tone(1176, 1.3, .05); }, 90);
+}
+function ambienceOn(){
+  var c = ac(); if (!c || ambience) return;
+  var len = Math.floor(4 * c.sampleRate);
+  var buf = c.createBuffer(1, len, c.sampleRate);
+  var ch = buf.getChannelData(0), last = 0;
+  for (var i=0;i<len;i++){
+    var w = Math.random()*2-1;
+    last = (last + 0.022*w) / 1.022;
+    ch[i] = last * 3.4;
+  }
+  var src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+  var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 480;
+  var g = c.createGain(); g.gain.value = 0;
+  src.connect(lp); lp.connect(g); g.connect(c.destination);
+  src.start();
+  g.gain.linearRampToValueAtTime(.15, c.currentTime + 2.5);
+
+  var o = c.createOscillator(); o.type = 'sine'; o.frequency.value = 110;
+  var og = c.createGain(); og.gain.value = 0;
+  o.connect(og); og.connect(c.destination); o.start();
+  og.gain.linearRampToValueAtTime(.018, c.currentTime + 3);
+
+  ambience = { src:src, o:o, g:g, og:og };
+}
+function ambienceOff(){
+  if (!ambience) return;
+  var c = ac(), a = ambience; ambience = null;
+  if (!c) return;
+  a.g.gain.linearRampToValueAtTime(0.0001, c.currentTime + .5);
+  a.og.gain.linearRampToValueAtTime(0.0001, c.currentTime + .5);
+  setTimeout(function(){ try{ a.src.stop(); a.o.stop(); }catch(e){} }, 700);
+}
+
+/* ---------- 流程 ---------- */
+function hook(){
+  data.hook++; save();
+  var hot = data.hook >= 3;
+  var line = (data.start > 0 && !hot) ? CONFIG.accuseLite : CONFIG.accuse;
+  nextNote = CONFIG.notes.hook;
+  var el = show(
+    '<p class="step' + (hot ? ' hot' : '') + '">今天第 ' + data.hook + ' 次被叫住</p>' +
+    '<h1 class="lead">' + esc(line) + '</h1>' +
+    '<p class="say">' +
+      (hot ? '已经是第 ' + data.hook + ' 次了。' : '') +
+      '你在屏幕上待了一阵了。别急着关，四分钟。' +
+    '</p>' +
+    '<div class="acts"><button class="btn solid" id="go" type="button" aria-label="继续">……</button></div>' +
+    '<p class="hint">可以划走。反正下次打开还会被叫住。</p>'
+  );
+  on(el.querySelector('#go'), 'click', function(){ eyes(); });
+}
+
+function eyes(){
+  var circ = 2 * Math.PI * 90;
+  var el = show(
+    '<p class="step">第一步</p>' +
+    '<h1 class="lead">把眼睛闭上。</h1>' +
+    '<p class="say">十五秒，什么也不用想。到点会响一声。</p>' +
+    '<div class="ringbox">' +
+      '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+        '<circle class="track" cx="100" cy="100" r="90"></circle>' +
+        '<circle class="prog" cx="100" cy="100" r="90" style="stroke-dasharray:' + circ.toFixed(1) + ';stroke-dashoffset:0"></circle>' +
+      '</svg>' +
+      '<span class="num big-num" id="cd">' + CONFIG.eyeSeconds + '</span>' +
+    '</div>' +
+    '<div class="acts"><button class="btn bare" id="skip" type="button">已经睁开了</button></div>',
+    'shut'
+  );
+  var prog = el.querySelector('.prog');
+  var cd = el.querySelector('#cd');
+  var end = Date.now() + CONFIG.eyeSeconds * 1000;
+  var fired = false;
+
+  frame(function(){
+    var left = Math.max(0, end - Date.now());
+    var t = left / (CONFIG.eyeSeconds * 1000);
+    prog.style.strokeDashoffset = (circ * (1 - t)).toFixed(1);
+    var n = Math.ceil(left / 1000);
+    if (cd.textContent !== String(n)) cd.textContent = String(n);
+    if (left <= 0 && !fired){ fired = true; chime(); setTimeout(rise, 1200); }
+  });
+
+  on(el.querySelector('#skip'), 'click', function(){ if (!fired){ fired = true; rise(); } });
+}
+
+function rise(){
+  data.rise++; save();
+  var start = Date.now();
+  var el = show(
+    '<p class="step">第二步</p>' +
+    '<h1 class="lead">站起来。<br>喝口水，洗把脸。</h1>' +
+    '<p class="say">屏幕放这儿。回来点一下。</p>' +
+    '<div class="ledgerline"><span>离开</span><b id="away">0:00</b></div>' +
+    '<div class="acts"><button class="btn solid" id="back" type="button">我回来了</button></div>',
+    'cold'
+  );
+  var out = el.querySelector('#away');
+  frame(function(){
+    var s = fmt((Date.now() - start) / 1000);
+    if (out.textContent !== s) out.textContent = s;
+  });
+  on(el.querySelector('#back'), 'click', function(){
+    back(Math.round((Date.now() - start) / 1000));
+  });
+}
+
+function back(sec){
+  var line = sec < 40 ? '有点快。' : (sec > 420 ? '去了 ' + fmt(sec) + '。' : '回来了。');
+  nextNote = CONFIG.notes.back;
+  var el = show(
+    '<p class="step">回来了</p>' +
+    '<h1 class="lead">' + esc(line) + '</h1>' +
+    '<p class="say">桌上那点事，还等着。</p>' +
+    '<div class="acts"><button class="btn solid" id="sit" type="button">坐下</button></div>'
+  );
+  on(el.querySelector('#sit'), 'click', desk);
+}
+
+function desk(){
+  var el = show(
+    '<p class="step">第三步</p>' +
+    '<h1 class="lead">现在做哪个？</h1>' +
+    '<div class="acts">' +
+      '<button class="btn solid" id="a" type="button">先写两道题</button>' +
+      '<button class="btn" id="b" type="button">今天真的不行</button>' +
+    '</div>'
+  );
+  on(el.querySelector('#a'), 'click', two);
+  on(el.querySelector('#b'), 'click', no);
+}
+
+function no(){
+  nextNote = CONFIG.notes.no;
+  var el = show(
+    '<p class="step">行，那先缓一下</p>' +
+    '<h1 class="lead">挑一个能做的。</h1>' +
+    '<div class="acts">' +
+      '<button class="btn solid" id="zen" type="button">闭眼坐五分钟</button>' +
+      '<button class="btn" id="book" type="button">看会儿书</button>' +
+    '</div>' +
+    '<p class="hint">缓完还会问你一次。</p>'
+  );
+  on(el.querySelector('#zen'), 'click', zen);
+  on(el.querySelector('#book'), 'click', book);
+}
+
+function zen(){
+  data.zen++; save();
+  var el = show(
+    '<p class="step">五分钟</p>' +
+    '<h1 class="lead">别想了。跟着这个圈呼吸。</h1>' +
+    '<div class="breathe" aria-hidden="true"></div>' +
+    '<p class="num mid-num" id="left">' + fmt(CONFIG.zenSeconds) + '</p>' +
+    '<div class="acts"><button class="btn bare" id="stop" type="button">提前结束</button></div>',
+    'shut'
+  );
+  ambienceOn();
+  var end = Date.now() + CONFIG.zenSeconds * 1000;
+  var left = el.querySelector('#left');
+  var done = false;
+  frame(function(){
+    var l = Math.max(0, end - Date.now());
+    var s = fmt(l / 1000);
+    if (left.textContent !== s) left.textContent = s;
+    if (l <= 0 && !done){ done = true; chime(); ambienceOff(); setTimeout(softTwo, 900); }
+  });
+  on(el.querySelector('#stop'), 'click', function(){
+    if (!done){ done = true; ambienceOff(); softTwo(); }
+  });
+}
+
+function book(){
+  data.book++; save();
+  var start = Date.now();
+  var el = show(
+    '<p class="step">看书</p>' +
+    '<h1 class="lead">翻到哪页，就从哪页开始。</h1>' +
+    '<div class="ledgerline"><span>看了</span><b id="up">0:00</b></div>' +
+    '<div class="acts"><button class="btn" id="stop" type="button">不看了</button></div>',
+    'cold'
+  );
+  var up = el.querySelector('#up');
+  frame(function(){
+    var s = fmt((Date.now() - start) / 1000);
+    if (up.textContent !== s) up.textContent = s;
+  });
+  on(el.querySelector('#stop'), 'click', softTwo);
+}
+
+function softTwo(){
+  nextNote = CONFIG.notes.soft;
+  var el = show(
+    '<p class="step">那就到这儿？</p>' +
+    '<h1 class="lead">两道题还写吗？</h1>' +
+    '<div class="acts">' +
+      '<button class="btn solid" id="y" type="button">写</button>' +
+      '<button class="btn" id="n" type="button">今天到这儿</button>' +
+    '</div>'
+  );
+  on(el.querySelector('#y'), 'click', two);
+  on(el.querySelector('#n'), 'click', rest);
+}
+
+function two(){
+  nextNote = CONFIG.notes.two;
+  var el = show(
+    '<p class="step">就两道</p>' +
+    '<h1 class="lead">先写两道试试。</h1>' +
+    '<label for="q" class="say">哪两道？写下来，等下不用再想。</label>' +
+    '<textarea id="q" class="field" rows="2" maxlength="60" placeholder="比如：数学第三章 1、2 题">' + esc(typedTasks) + '</textarea>' +
+    '<div class="acts">' +
+      '<button class="btn solid" id="ok" type="button">写完了</button>' +
+    '</div>'
+  );
+  on(el.querySelector('#ok'), 'click', function(){
+    var q = el.querySelector('#q');
+    typedTasks = q ? q.value.replace(/\s+/g,' ').trim() : '';
+    done();
+  });
+}
+
+function done(){
+  data.start++; save();
+  var t = typedTasks;
+  if (t.length > 26) t = t.slice(0, 26) + '…';
+  nextNote = CONFIG.notes.done;
+  show(
+    '<p class="step">写完了</p>' +
+    '<h1 class="lead">' + (t ? esc(t) : '两道题') + '</h1>' +
+    '<p class="say">现在去写。别的先别开。</p>' +
+    '<p class="hint">划走就行。</p>'
+  );
+}
+
+function rest(){
+  nextNote = CONFIG.notes.rest;
+  show(
+    '<p class="step">今天</p>' +
+    '<h1 class="lead">那就到这儿。<br>明天再来。</h1>' +
+    '<p class="hint">划走就行。</p>'
+  );
+}
+
+/* ---------- 记录 ---------- */
+var sheet = document.getElementById('sheet');
+document.getElementById('ledger').addEventListener('click', function(){
+  var rows = [
+    ['被叫住', data.hook],
+    ['起身洗漱', data.rise],
+    ['闭眼五分钟', data.zen],
+    ['看书', data.book],
+    ['开始学习', data.start]
+  ];
+  var html = '';
+  for (var i=0;i<rows.length;i++){
+    html += '<div class="row"><span>' + rows[i][0] + '</span><b>' + rows[i][1] + '</b></div>';
+  }
+  document.getElementById('rows').innerHTML = html;
+  sheet.hidden = false;
+  document.getElementById('closeSheet').focus();
+});
+document.getElementById('closeSheet').addEventListener('click', function(){
+  sheet.hidden = true;
+  document.getElementById('ledger').focus();
+});
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && !sheet.hidden){ sheet.hidden = true; }
+});
+
+window.addEventListener('pagehide', function(){ ambienceOff(); });
+
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+
+hook();
+})();
+</script>
+</body>
+</html>
